@@ -1,0 +1,1317 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>GUI079TABATA</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#101114;
+  --panel:#191b20;
+  --panel2:#22252c;
+  --text:#f5f5f5;
+  --muted:#9297a2;
+  --accent:#e9b949;
+  --red:#e94b4b;
+  --green:#4fc58b;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom);
+}
+button,input { font:inherit; }
+button { cursor:pointer; }
+.app {
+  max-width:520px;
+  margin:0 auto;
+  padding:22px 0 32px;
+}
+.top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:28px;
+}
+.brand {
+  font-size:19px;
+  font-weight:900;
+  letter-spacing:2px;
+}
+.brand span { color:var(--accent); }
+.gear {
+  width:43px;
+  height:43px;
+  border:1px solid #343740;
+  border-radius:13px;
+  background:var(--panel);
+  color:white;
+  font-size:21px;
+}
+.panel {
+  background:var(--panel);
+  border:1px solid #292c34;
+  border-radius:19px;
+  padding:18px;
+  margin-bottom:15px;
+}
+.timer-panel {
+  text-align:center;
+  padding:30px 16px 25px;
+}
+.phase {
+  color:var(--accent);
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:2px;
+  min-height:19px;
+}
+.timer {
+  font-size:clamp(76px,21vw,112px);
+  font-weight:800;
+  line-height:1.15;
+  letter-spacing:-5px;
+  font-variant-numeric:tabular-nums;
+  margin:12px 0;
+}
+.details {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.8;
+}
+.progress {
+  height:5px;
+  background:#30333b;
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:24px;
+}
+.progress-fill {
+  width:0%;
+  height:100%;
+  background:var(--accent);
+}
+.controls {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:18px 0;
+}
+.btn {
+  min-height:54px;
+  border:0;
+  border-radius:14px;
+  font-weight:800;
+  letter-spacing:.5px;
+}
+.primary {
+  background:var(--accent);
+  color:#171717;
+  grid-column:span 2;
+}
+.secondary {
+  background:var(--panel2);
+  color:white;
+}
+.danger {
+  background:#392326;
+  color:#ff7777;
+}
+.section-title {
+  font-size:14px;
+  font-weight:800;
+  margin:0 0 16px;
+  letter-spacing:1px;
+}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+}
+.stat {
+  background:var(--panel2);
+  padding:13px 5px;
+  border-radius:12px;
+  text-align:center;
+}
+.stat strong {
+  display:block;
+  font-size:21px;
+  margin-bottom:4px;
+}
+.stat small {
+  color:var(--muted);
+  font-size:10px;
+  text-transform:uppercase;
+}
+.settings {
+  display:none;
+  margin-top:15px;
+}
+.settings.open { display:block; }
+.field { margin:14px 0; }
+.field label {
+  display:block;
+  font-size:13px;
+  color:#c5c8cf;
+  margin-bottom:7px;
+}
+.field input {
+  width:100%;
+  height:47px;
+  border:1px solid #383b44;
+  border-radius:10px;
+  background:#111318;
+  color:white;
+  padding:0 13px;
+  font-size:16px;
+}
+.field input[type=file] {
+  height:auto;
+  padding:12px;
+  font-size:13px;
+}
+.music-list {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-top:12px;
+}
+.track {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:var(--panel2);
+  border-radius:11px;
+  padding:10px;
+  font-size:12px;
+}
+.track-name {
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.track button {
+  border:0;
+  border-radius:8px;
+  padding:8px 10px;
+  background:#363a43;
+  color:white;
+}
+.track button.selected {
+  color:var(--accent);
+}
+.track button.remove {
+  color:#ff8585;
+}
+.note {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+  margin-top:10px;
+}
+.save {
+  width:100%;
+  margin-top:15px;
+  min-height:48px;
+  background:var(--accent);
+  color:#151515;
+  border:0;
+  border-radius:12px;
+  font-weight:900;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header class="top">
+  <div class="brand">GUI079<span>TABATA</span></div>
+  <button class="gear" id="settingsToggle" aria-label="Configurações">⚙</button>
+</header>
+
+<section class="panel timer-panel">
+  <div class="phase" id="phaseLabel">PRONTO PARA COMEÇAR</div>
+  <div class="timer" id="timer">00:00</div>
+  <div class="details" id="details">Configure seu treinamento</div>
+  <div class="progress">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2 class="section-title">TREINAMENTO</h2>
+  <div class="stats">
+    <div class="stat">
+      <strong id="exerciseStat">1/5</strong>
+      <small>Exercício</small>
+    </div>
+    <div class="stat">
+      <strong id="roundStat">1/2</strong>
+      <small>Rodada</small>
+    </div>
+    <div class="stat">
+      <strong id="sessionStat">1/4</strong>
+      <small>Sessão</small>
+    </div>
+  </div>
+</section>
+
+<div class="controls">
+  <button class="btn primary" id="startButton">INICIAR TREINO</button>
+  <button class="btn secondary" id="pauseButton">PAUSAR</button>
+  <button class="btn danger" id="resetButton">REINICIAR</button>
+</div>
+
+<section class="panel settings" id="settingsPanel">
+  <h2 class="section-title">CONFIGURAÇÕES DO TREINO</h2>
+
+  <div class="field">
+    <label for="work">Tempo de exercício (segundos)</label>
+    <input id="work" type="number" min="1" max="3600" value="40">
+  </div>
+
+  <div class="field">
+    <label for="rest">Descanso entre exercícios (segundos)</label>
+    <input id="rest" type="number" min="0" max="3600" value="10">
+  </div>
+
+  <div class="field">
+    <label for="exercises">Exercícios por rodada</label>
+    <input id="exercises" type="number" min="1" max="100" value="5">
+  </div>
+
+  <div class="field">
+    <label for="rounds">Quantidade de rodadas</label>
+    <input id="rounds" type="number" min="1" max="100" value="2">
+  </div>
+
+  <div class="field">
+    <label for="sessionRest">Descanso entre sessões (segundos)</label>
+    <input id="sessionRest" type="number" min="0" max="7200" value="60">
+  </div>
+
+  <div class="field">
+    <label for="sessions">Quantidade de sessões</label>
+    <input id="sessions" type="number" min="1" max="100" value="4">
+  </div>
+
+  <h2 class="section-title" style="margin-top:25px">PLAYLIST DE MÚSICAS</h2>
+
+  <div class="field">
+    <label for="musicFiles">Selecionar várias músicas do iPhone</label>
+    <input id="musicFiles" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" multiple>
+  </div>
+
+  <div class="note">
+    As músicas são reproduzidas em sequência automática. Ao chegar à última, a playlist recomeça. Durante o exercício: 100% de volume. Durante os descansos: 50%.
+  </div>
+
+  <div id="musicList" class="music-list"></div>
+
+  <div class="note" id="storageStatus">
+    Preparando biblioteca de músicas...
+  </div>
+
+  <button class="save" id="saveSettings">SALVAR CONFIGURAÇÕES</button>
+</section>
+
+</div>
+
+<script>
+"use strict";
+
+/* ==========================================
+   ELEMENTOS E CONFIGURAÇÕES
+========================================== */
+
+const $ = id => document.getElementById(id);
+
+const AUDIO_FILES = {
+  1:"./audio/count1.mp3",
+  2:"./audio/count2.mp3",
+  3:"./audio/count3.mp3",
+  4:"./audio/count4.mp3",
+  5:"./audio/count5.mp3",
+  start:"./audio/start.mp3",
+  end:"./audio/end.mp3"
+};
+
+const DEFAULTS = {
+  work:40,
+  rest:10,
+  exercises:5,
+  rounds:2,
+  sessionRest:60,
+  sessions:4
+};
+
+let settings = {...DEFAULTS};
+
+let running = false;
+let paused = false;
+let phase = "idle";
+
+let exercise = 1;
+let round = 1;
+let session = 1;
+
+let phaseDuration = 0;
+let deadline = 0;
+let pausedRemaining = 0;
+let intervalId = null;
+let lastCountPlayed = null;
+
+let database = null;
+let databaseAvailable = false;
+
+let musicTracks = [];
+let selectedTrackId = null;
+let playlistIndex = 0;
+
+let musicAudio = null;
+let musicObjectUrl = null;
+let musicRunToken = 0;
+
+let activeEffects = [];
+let audioContext = null;
+
+/* ==========================================
+   CONFIGURAÇÕES
+========================================== */
+
+function readSettings() {
+  const result = {};
+
+  for (const key of Object.keys(DEFAULTS)) {
+    const input = $(key);
+    const min = Number(input.min || 0);
+    const max = Number(input.max || 99999);
+
+    let value = Number(input.value);
+
+    if (!Number.isFinite(value)) value = DEFAULTS[key];
+
+    value = Math.floor(value);
+    value = Math.max(min, Math.min(max, value));
+
+    result[key] = value;
+    input.value = value;
+  }
+
+  return result;
+}
+
+function loadSettings() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem("gui079-settings") || "{}"
+    );
+
+    for (const key of Object.keys(DEFAULTS)) {
+      if (saved[key] !== undefined) {
+        $(key).value = saved[key];
+      }
+    }
+  } catch (error) {
+    console.warn("Erro ao carregar configurações:", error);
+  }
+
+  settings = readSettings();
+}
+
+function saveSettings() {
+  if (running) {
+    alert("Pause ou reinicie o treino antes de alterar as configurações.");
+    return;
+  }
+
+  settings = readSettings();
+
+  try {
+    localStorage.setItem(
+      "gui079-settings",
+      JSON.stringify(settings)
+    );
+  } catch (error) {
+    console.warn("Não foi possível salvar configurações:", error);
+  }
+
+  $("settingsPanel").classList.remove("open");
+  updateStats();
+}
+
+/* ==========================================
+   MOSTRADOR
+========================================== */
+
+function formatTime(seconds) {
+  const safe = Math.max(0, Math.ceil(seconds));
+  const minutes = Math.floor(safe / 60);
+  const remainder = safe % 60;
+
+  return String(minutes).padStart(2,"0") + ":" +
+         String(remainder).padStart(2,"0");
+}
+
+function showTime(seconds) {
+  $("timer").textContent = formatTime(seconds);
+}
+
+function updateStats() {
+  $("exerciseStat").textContent =
+    exercise + "/" + settings.exercises;
+
+  $("roundStat").textContent =
+    round + "/" + settings.rounds;
+
+  $("sessionStat").textContent =
+    session + "/" + settings.sessions;
+}
+
+function updateDetails() {
+  $("details").textContent =
+    "Exercício " + exercise +
+    " • Rodada " + round +
+    " • Sessão " + session;
+
+  updateStats();
+}
+
+function setPhaseLabel(label) {
+  $("phaseLabel").textContent = label;
+}
+
+function updateProgress(remaining) {
+  if (!phaseDuration) {
+    $("progressFill").style.width = "0%";
+    return;
+  }
+
+  const elapsed = phaseDuration - remaining;
+
+  const percentage = Math.max(
+    0,
+    Math.min(100, elapsed / phaseDuration * 100)
+  );
+
+  $("progressFill").style.width = percentage + "%";
+}
+
+/* ==========================================
+   EFEITOS SONOROS
+========================================== */
+
+function playFile(path, volume = 1) {
+  return new Promise(resolve => {
+    const audio = new Audio(path);
+    audio.preload = "auto";
+    audio.volume = Math.max(0, Math.min(1, volume));
+
+    activeEffects.push(audio);
+
+    let finished = false;
+
+    function finish() {
+      if (finished) return;
+      finished = true;
+
+      activeEffects = activeEffects.filter(
+        item => item !== audio
+      );
+
+      resolve();
+    }
+
+    audio.addEventListener("ended", finish, {once:true});
+    audio.addEventListener("error", finish, {once:true});
+
+    const promise = audio.play();
+
+    if (promise && promise.catch) {
+      promise.catch(finish);
+    }
+  });
+}
+
+function playCount(number) {
+  if (number < 1 || number > 5) return;
+
+  playFile(AUDIO_FILES[number]).catch(() => {});
+}
+
+function stopEffects() {
+  activeEffects.forEach(audio => {
+    try {
+      audio.pause();
+      audio.currentTime = 0;
+    } catch (error) {}
+  });
+
+  activeEffects = [];
+}
+
+/* ==========================================
+   SINO
+========================================== */
+
+function getAudioContext() {
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextClass) return null;
+
+  if (!audioContext) {
+    audioContext = new AudioContextClass();
+  }
+
+  if (audioContext.state === "suspended") {
+    audioContext.resume().catch(() => {});
+  }
+
+  return audioContext;
+}
+
+function beepOnce() {
+  const context = getAudioContext();
+  if (!context) return;
+
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+
+  oscillator.type = "sine";
+
+  oscillator.frequency.setValueAtTime(
+    1050,
+    context.currentTime
+  );
+
+  gain.gain.setValueAtTime(
+    0.0001,
+    context.currentTime
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.35,
+    context.currentTime + 0.015
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    context.currentTime + 0.22
+  );
+
+  oscillator.connect(gain);
+  gain.connect(context.destination);
+
+  oscillator.start();
+  oscillator.stop(context.currentTime + 0.23);
+}
+
+function beepTwice() {
+  beepOnce();
+  setTimeout(beepOnce, 180);
+}
+
+/* ==========================================
+   BANCO DE MÚSICAS — INDEXEDDB
+========================================== */
+
+function openMusicDatabase() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) {
+      reject(new Error("IndexedDB indisponível"));
+      return;
+    }
+
+    let request;
+
+    try {
+      request = indexedDB.open("GUI079TABATA_MUSIC", 1);
+    } catch (error) {
+      reject(error);
+      return;
+    }
+
+    request.onupgradeneeded = event => {
+      const db = event.target.result;
+
+      if (!db.objectStoreNames.contains("tracks")) {
+        db.createObjectStore("tracks", {
+          keyPath:"id"
+        });
+      }
+    };
+
+    request.onsuccess = () => {
+      database = request.result;
+      databaseAvailable = true;
+      resolve(database);
+    };
+
+    request.onerror = () => {
+      reject(request.error || new Error("Falha ao abrir biblioteca"));
+    };
+
+    request.onblocked = () => {
+      reject(new Error("Biblioteca bloqueada"));
+    };
+  });
+}
+
+function databaseWrite(mode, action) {
+  return new Promise((resolve, reject) => {
+    if (!databaseAvailable || !database) {
+      reject(new Error("Biblioteca indisponível"));
+      return;
+    }
+
+    let transaction;
+    let request;
+
+    try {
+      transaction = database.transaction("tracks", mode);
+
+      const store = transaction.objectStore("tracks");
+
+      request = action(store);
+
+      transaction.oncomplete = () => resolve(
+        request ? request.result : true
+      );
+
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(
+        transaction.error || new Error("Operação cancelada")
+      );
+    } catch (error) {
+      reject(error);
+    }
+  });
+}
+
+async function loadMusicLibrary() {
+  try {
+    await openMusicDatabase();
+
+    musicTracks = await new Promise((resolve, reject) => {
+      const transaction = database.transaction(
+        "tracks",
+        "readonly"
+      );
+
+      const request = transaction
+        .objectStore("tracks")
+        .getAll();
+
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => reject(request.error);
+    });
+
+    $("storageStatus").textContent =
+      "Biblioteca salva neste Safari.";
+  } catch (error) {
+    databaseAvailable = false;
+    musicTracks = [];
+
+    $("storageStatus").textContent =
+      "Armazenamento permanente indisponível. O aplicativo continua funcionando, mas músicas adicionadas poderão não permanecer salvas após fechar a página.";
+
+    console.warn("Biblioteca indisponível:", error);
+  }
+
+  renderMusicList();
+}
+
+function createTrackId() {
+  if (window.crypto && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+
+  return "track-" + Date.now() + "-" +
+    Math.floor(Math.random() * 1000000);
+}
+
+async function addMusicFiles(files) {
+  if (running) {
+    alert("Pause ou reinicie o treino antes de modificar a playlist.");
+    $("musicFiles").value = "";
+    return;
+  }
+
+  const selectedFiles = Array.from(files || []).filter(file =>
+    file.type.startsWith("audio/") ||
+    /\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(file.name)
+  );
+
+  for (const file of selectedFiles) {
+    const track = {
+      id:createTrackId(),
+      name:file.name,
+      blob:file
+    };
+
+    musicTracks.push(track);
+
+    if (databaseAvailable) {
+      try {
+        await databaseWrite("readwrite", store =>
+          store.put(track)
+        );
+      } catch (error) {
+        $("storageStatus").textContent =
+          "Uma música não pôde ser salva permanentemente.";
+        console.warn("Erro ao salvar música:", error);
+      }
+    }
+  }
+
+  if (!selectedTrackId && musicTracks.length) {
+    selectedTrackId = musicTracks[0].id;
+  }
+
+  renderMusicList();
+  $("musicFiles").value = "";
+}
+
+function renderMusicList() {
+  const container = $("musicList");
+  container.innerHTML = "";
+
+  if (!musicTracks.length) {
+    const empty = document.createElement("div");
+    empty.className = "note";
+    empty.textContent = "Nenhuma música adicionada.";
+    container.appendChild(empty);
+    return;
+  }
+
+  musicTracks.forEach((track, index) => {
+    const row = document.createElement("div");
+    row.className = "track";
+
+    const name = document.createElement("div");
+    name.className = "track-name";
+    name.textContent = (index + 1) + ". " + track.name;
+
+    const selectButton = document.createElement("button");
+    selectButton.textContent =
+      selectedTrackId === track.id ? "Selecionada" : "Usar";
+
+    if (selectedTrackId === track.id) {
+      selectButton.classList.add("selected");
+    }
+
+    selectButton.addEventListener("click", () => {
+      selectMusic(track.id);
+    });
+
+    const removeButton = document.createElement("button");
+    removeButton.className = "remove";
+    removeButton.textContent = "×";
+
+    removeButton.addEventListener("click", () => {
+      removeMusic(track.id);
+    });
+
+    row.append(name, selectButton, removeButton);
+    container.appendChild(row);
+  });
+}
+
+function selectMusic(id) {
+  if (running) {
+    alert("Pause ou reinicie o treino antes de alterar a playlist.");
+    return;
+  }
+
+  selectedTrackId = id;
+
+  const index = musicTracks.findIndex(
+    track => track.id === id
+  );
+
+  playlistIndex = Math.max(0, index);
+
+  stopMusic();
+  renderMusicList();
+}
+
+async function removeMusic(id) {
+  if (running) {
+    alert("Pause ou reinicie o treino antes de alterar a playlist.");
+    return;
+  }
+
+  musicTracks = musicTracks.filter(
+    track => track.id !== id
+  );
+
+  if (selectedTrackId === id) {
+    selectedTrackId =
+      musicTracks.length ? musicTracks[0].id : null;
+  }
+
+  playlistIndex = Math.max(
+    0,
+    musicTracks.findIndex(track => track.id === selectedTrackId)
+  );
+
+  if (databaseAvailable) {
+    try {
+      await databaseWrite("readwrite", store =>
+        store.delete(id)
+      );
+    } catch (error) {
+      console.warn("Erro ao remover música:", error);
+    }
+  }
+
+  renderMusicList();
+}
+
+/* ==========================================
+   PLAYLIST AUTOMÁTICA
+========================================== */
+
+function releaseCurrentMusic() {
+  if (musicAudio) {
+    musicAudio.onended = null;
+    musicAudio.onerror = null;
+
+    musicAudio.pause();
+
+    try {
+      musicAudio.currentTime = 0;
+    } catch (error) {}
+
+    musicAudio = null;
+  }
+
+  if (musicObjectUrl) {
+    URL.revokeObjectURL(musicObjectUrl);
+    musicObjectUrl = null;
+  }
+}
+
+function stopMusic() {
+  // Invalida eventos antigos de músicas anteriores.
+  musicRunToken++;
+  releaseCurrentMusic();
+}
+
+function setMusicVolumeForPhase() {
+  if (!musicAudio) return;
+
+  const isRest =
+    phase === "rest" || phase === "sessionRest";
+
+  musicAudio.volume = isRest ? 0.5 : 1;
+}
+
+function playTrackAt(index, token = null, attempts = 0) {
+  if (!running || paused || phase === "done") return;
+  if (!musicTracks.length) return;
+
+  if (attempts >= musicTracks.length) {
+    console.warn("Nenhuma música da playlist pôde ser reproduzida.");
+    stopMusic();
+    return;
+  }
+
+  playlistIndex =
+    ((index % musicTracks.length) + musicTracks.length) %
+    musicTracks.length;
+
+  const track = musicTracks[playlistIndex];
+
+  if (!track || !track.blob) {
+    playTrackAt(playlistIndex + 1, token, attempts + 1);
+    return;
+  }
+
+  releaseCurrentMusic();
+
+  if (token === null) {
+    musicRunToken++;
+    token = musicRunToken;
+  }
+
+  try {
+    musicObjectUrl = URL.createObjectURL(track.blob);
+    musicAudio = new Audio(musicObjectUrl);
+    musicAudio.loop = false;
+    musicAudio.preload = "auto";
+
+    setMusicVolumeForPhase();
+
+    const currentIndex = playlistIndex;
+
+    musicAudio.onended = () => {
+      if (token !== musicRunToken) return;
+      if (!running || paused || phase === "done") return;
+
+      // Próxima música; ao chegar ao fim, retorna à primeira.
+      playTrackAt(currentIndex + 1, token, 0);
+    };
+
+    musicAudio.onerror = () => {
+      if (token !== musicRunToken) return;
+      if (!running || paused) return;
+
+      playTrackAt(currentIndex + 1, token, attempts + 1);
+    };
+
+    const promise = musicAudio.play();
+
+    if (promise && promise.catch) {
+      promise.catch(error => {
+        if (token !== musicRunToken) return;
+
+        console.warn("Reprodução bloqueada pelo Safari:", error);
+      });
+    }
+  } catch (error) {
+    console.warn("Erro na playlist:", error);
+    playTrackAt(playlistIndex + 1, token, attempts + 1);
+  }
+}
+
+function startMusicIfNeeded() {
+  if (!musicTracks.length) return;
+
+  if (!musicAudio) {
+    let index = musicTracks.findIndex(
+      track => track.id === selectedTrackId
+    );
+
+    if (index < 0) index = 0;
+
+    playlistIndex = index;
+    playTrackAt(index);
+  } else {
+    musicAudio.play().catch(() => {});
+    setMusicVolumeForPhase();
+  }
+}
+
+function pauseMusic() {
+  if (musicAudio) {
+    musicAudio.pause();
+  }
+}
+
+function resumeMusic() {
+  if (musicAudio) {
+    musicAudio.play().catch(() => {});
+    setMusicVolumeForPhase();
+  } else {
+    startMusicIfNeeded();
+  }
+}
+
+/* ==========================================
+   FASES E CRONÔMETRO
+========================================== */
+
+function beginPhase(name, duration, label) {
+  phase = name;
+  phaseDuration = duration;
+  deadline = Date.now() + duration * 1000;
+  lastCountPlayed = null;
+
+  setPhaseLabel(label);
+  showTime(duration);
+  updateProgress(duration);
+  updateDetails();
+  setMusicVolumeForPhase();
+
+  if (!intervalId) {
+    intervalId = setInterval(tick, 100);
+  }
+}
+
+function beginPreparation() {
+  // Uma única preparação de cinco segundos.
+  beginPhase("preparation", 5, "PREPARE-SE");
+}
+
+function startExercise() {
+  beginPhase("work", settings.work, "EM AÇÃO");
+
+  beepOnce();
+  playFile(AUDIO_FILES.start).catch(() => {});
+
+  startMusicIfNeeded();
+}
+
+function tick() {
+  if (!running || paused) return;
+
+  const millisecondsLeft = deadline - Date.now();
+
+  const secondsLeft = Math.max(
+    0,
+    Math.ceil(millisecondsLeft / 1000)
+  );
+
+  showTime(secondsLeft);
+  updateProgress(secondsLeft);
+
+  if (phase === "preparation" || phase === "work") {
+    if (
+      secondsLeft >= 1 &&
+      secondsLeft <= 5 &&
+      secondsLeft !== lastCountPlayed
+    ) {
+      lastCountPlayed = secondsLeft;
+      playCount(secondsLeft);
+    }
+  }
+
+  if (millisecondsLeft <= 0) {
+    completePhase();
+  }
+}
+
+/* ==========================================
+   SEQUÊNCIA DO TREINO
+========================================== */
+
+function completePhase() {
+  if (!running || paused) return;
+
+  if (phase === "preparation") {
+    startExercise();
+    return;
+  }
+
+  if (phase === "work") {
+    beepTwice();
+    playFile(AUDIO_FILES.end).catch(() => {});
+
+    if (exercise < settings.exercises) {
+      exercise++;
+
+      if (settings.rest > 0) {
+        beginPhase("rest", settings.rest, "DESCANSO");
+      } else {
+        beginPreparation();
+      }
+
+      return;
+    }
+
+    if (round < settings.rounds) {
+      round++;
+      exercise = 1;
+
+      if (settings.rest > 0) {
+        beginPhase("rest", settings.rest, "DESCANSO");
+      } else {
+        beginPreparation();
+      }
+
+      return;
+    }
+
+    if (session < settings.sessions) {
+      session++;
+      round = 1;
+      exercise = 1;
+
+      if (settings.sessionRest > 0) {
+        beginPhase(
+          "sessionRest",
+          settings.sessionRest,
+          "DESCANSO ENTRE SESSÕES"
+        );
+      } else {
+        beginPreparation();
+      }
+
+      return;
+    }
+
+    finishWorkout();
+    return;
+  }
+
+  if (phase === "rest" || phase === "sessionRest") {
+    beginPreparation();
+  }
+}
+
+function finishWorkout() {
+  running = false;
+  paused = false;
+  phase = "done";
+
+  clearInterval(intervalId);
+  intervalId = null;
+
+  // A música é encerrada de verdade, não apenas pausada.
+  stopMusic();
+
+  showTime(0);
+  updateProgress(0);
+
+  setPhaseLabel("TREINO CONCLUÍDO");
+  $("details").textContent = "Excelente trabalho!";
+  $("startButton").textContent = "INICIAR NOVAMENTE";
+}
+
+/* ==========================================
+   CONTROLES
+========================================== */
+
+function startWorkout() {
+  if (running) return;
+
+  settings = readSettings();
+
+  running = true;
+  paused = false;
+
+  exercise = 1;
+  round = 1;
+  session = 1;
+
+  $("startButton").textContent = "TREINO EM ANDAMENTO";
+
+  beginPreparation();
+
+  // O início da música acontece diretamente no toque do usuário.
+  startMusicIfNeeded();
+}
+
+function pauseWorkout() {
+  if (!running || paused) return;
+
+  pausedRemaining = Math.max(
+    0,
+    deadline - Date.now()
+  );
+
+  paused = true;
+
+  clearInterval(intervalId);
+  intervalId = null;
+
+  pauseMusic();
+  stopEffects();
+
+  setPhaseLabel("PAUSADO");
+  $("startButton").textContent = "CONTINUAR";
+}
+
+function resumeWorkout() {
+  if (!running || !paused) return;
+
+  paused = false;
+  deadline = Date.now() + pausedRemaining;
+
+  resumeMusic();
+
+  if (phase === "preparation") {
+    setPhaseLabel("PREPARE-SE");
+  } else if (phase === "work") {
+    setPhaseLabel("EM AÇÃO");
+  } else if (phase === "rest") {
+    setPhaseLabel("DESCANSO");
+  } else if (phase === "sessionRest") {
+    setPhaseLabel("DESCANSO ENTRE SESSÕES");
+  }
+
+  if (!intervalId) {
+    intervalId = setInterval(tick, 100);
+  }
+
+  $("startButton").textContent = "TREINO EM ANDAMENTO";
+}
+
+function resetWorkout() {
+  running = false;
+  paused = false;
+  phase = "idle";
+
+  clearInterval(intervalId);
+  intervalId = null;
+
+  stopMusic();
+  stopEffects();
+
+  exercise = 1;
+  round = 1;
+  session = 1;
+
+  phaseDuration = 0;
+  deadline = 0;
+  pausedRemaining = 0;
+  lastCountPlayed = null;
+
+  showTime(0);
+  updateProgress(0);
+
+  setPhaseLabel("PRONTO PARA COMEÇAR");
+  $("details").textContent = "Configure seu treinamento";
+  $("startButton").textContent = "INICIAR TREINO";
+
+  updateStats();
+}
+
+/* ==========================================
+   EVENTOS
+========================================== */
+
+$("settingsToggle").addEventListener("click", () => {
+  $("settingsPanel").classList.toggle("open");
+});
+
+$("saveSettings").addEventListener("click", saveSettings);
+
+$("startButton").addEventListener("click", () => {
+  if (!running) {
+    startWorkout();
+  } else if (paused) {
+    resumeWorkout();
+  }
+});
+
+$("pauseButton").addEventListener("click", pauseWorkout);
+$("resetButton").addEventListener("click", resetWorkout);
+
+$("musicFiles").addEventListener("change", event => {
+  addMusicFiles(event.target.files);
+});
+
+/* ==========================================
+   INICIALIZAÇÃO
+========================================== */
+
+function initialize() {
+  loadSettings();
+  showTime(0);
+  updateStats();
+
+  loadMusicLibrary();
+}
+
+initialize();
+
+</script>
+</body>
+</html>
